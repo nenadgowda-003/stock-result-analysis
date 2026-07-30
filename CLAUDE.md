@@ -66,6 +66,8 @@ tests/
   required capital in a note; tune CAPITAL / RISK_PER_TRADE_PCT in config.py.
 
 ## Deployment
+- Public repo: https://github.com/nenadgowda-003/stock-result-analysis
+  (account nenadgowda-003, branch `main`, 29 files, no secrets in history).
 - Target: Streamlit Community Cloud, **dashboard-only** (Nenad's call, 2026-07-31).
 - Streamlit Cloud runs no daemon → `app/poller.py` does NOT run there. The app
   is driven by the sidebar **🔄 Scan now** button (`app/app.py`), which calls
