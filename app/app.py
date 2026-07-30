@@ -64,7 +64,8 @@ with tab_cal:
     expected = expected_on(store, date)
     if not expected:
         st.info(f"No F&O results expected on {date}. "
-                "Run the poller to refresh the calendar.")
+                "Press **🔄 Scan now** in the sidebar to refresh the calendar "
+                "(or run `python -m app.poller` locally).")
     else:
         reported = {c["symbol"] for c in store.calls_on(date)}
         rows = [{
@@ -82,7 +83,8 @@ with tab_cal:
 with tab_calls:
     calls = [dict(c) for c in store.calls_on(date)]
     if not calls:
-        st.info(f"No calls generated on {date}.")
+        st.info(f"No calls generated on {date}. Press **🔄 Scan now** to "
+                "process any results already filed.")
     for c in calls:
         detail = json.loads(c["score_detail"] or "{}")
         icon = {"LONG": "🟢", "SHORT": "🔴"}.get(c["direction"], "⚪")
@@ -109,7 +111,8 @@ with tab_detail:
     symbols = [r["symbol"] for r in store.db.execute(
         "SELECT DISTINCT symbol FROM quarters ORDER BY symbol")]
     if not symbols:
-        st.info("No quarters ingested yet.")
+        st.info("No quarters ingested yet. Press **🔄 Scan now** to ingest "
+                "filings for the selected date.")
     else:
         sym = st.selectbox("Symbol", symbols)
         qs = [dict(q) for q in store.quarters_for(sym)][:5]

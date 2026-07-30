@@ -50,6 +50,38 @@ All tunables (weights, bands, ATR multiples, risk %, capital, cadence) live in
 `config.py`. If calls show `0 lots`, one lot's risk exceeds your configured
 budget — the note on the call states the capital required.
 
+## Deploy to Streamlit Community Cloud
+
+1. Push this repo to GitHub (public or private — Streamlit Cloud reads both).
+2. Go to https://share.streamlit.io → **New app**, pick the repo/branch.
+3. Set **Main file path** to `app/app.py`.
+4. **Advanced settings → Secrets**, paste:
+   ```toml
+   TVREMIX_API_KEY = "tvr_...your key..."
+   ```
+5. Deploy, then press **🔄 Scan now** in the sidebar to populate the app.
+
+### What the cloud deployment can and cannot do
+
+Streamlit Cloud runs **only the web process** — there is no background daemon,
+so `app/poller.py` does not run there. The deployed app is driven by the
+**🔄 Scan now** button, which refreshes the calendar and processes any results
+already filed for the selected date.
+
+Two consequences to plan around:
+
+- **Data is ephemeral.** `data/results.db` is gitignored and Streamlit Cloud's
+  filesystem resets on restart/redeploy. Each fresh container starts empty
+  until you press Scan now.
+- **NSE may block cloud IPs.** NSE has historically blocked datacentre hosts
+  including Streamlit Cloud. If Scan now errors, that is the likely cause —
+  the button surfaces this explicitly. The fix is to run the poller locally
+  (where NSE answers) and commit `data/results.db` so the cloud app reads a
+  populated database.
+
+For continuous, real-time result-day calls, run the poller on a machine with
+working NSE access — the cloud dashboard is best treated as a viewer/demo.
+
 ## Layout
 
 | Path | Purpose |

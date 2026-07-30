@@ -65,6 +65,16 @@ tests/
 - F&O lot risk often exceeds a ₹10L/1% budget → calls report `0 lots` with the
   required capital in a note; tune CAPITAL / RISK_PER_TRADE_PCT in config.py.
 
+## Deployment
+- Target: Streamlit Community Cloud, **dashboard-only** (Nenad's call, 2026-07-31).
+- Streamlit Cloud runs no daemon → `app/poller.py` does NOT run there. The app
+  is driven by the sidebar **🔄 Scan now** button (`app/app.py`), which calls
+  `poller.refresh_calendar` + `poller.poll_once` inline.
+- Cloud data is ephemeral (`data/` gitignored, container FS resets).
+- NSE historically blocks cloud IPs (documented in Kronos 2's README). If Scan
+  now fails on cloud, run the poller locally and commit `data/results.db`.
+- Main file path for Streamlit Cloud: `app/app.py`. Secret: `TVREMIX_API_KEY`.
+
 ## Changelog
 - 2026-07-30: Project planned; data sources probed and verified; plan approved.
 - 2026-07-30: Scaffold created (CLAUDE.md, config.py, requirements.txt, .gitignore).
@@ -80,6 +90,12 @@ tests/
 - 2026-07-30: Local hosting: .venv created (streamlit 1.60.0), tvremix key in
   .streamlit/secrets.toml (gitignored), dashboard serving at
   http://localhost:8501 (`.venv/bin/streamlit run app/app.py`).
+- 2026-07-31: Deployment prep: git repo initialised, initial commit (29 files,
+  secret-audited — real tvr_ key lives only in gitignored .streamlit/secrets.toml).
+  Added sidebar "🔄 Scan now" button so the cloud app can populate itself
+  without a daemon; empty-state messages now point to it. Verified a fresh
+  `git clone` runs the app script end-to-end and creates data/results.db lazily.
+  README gained a Streamlit Cloud deploy section with its limitations.
 - 2026-07-30: Fix: sqlite connections now use check_same_thread=False —
   Streamlit's cached Store is shared across script-run threads (reads only;
   the poller process has its own connection, so this is safe).
